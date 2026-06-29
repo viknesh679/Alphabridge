@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>தமிழ் UTF-8 Explorer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0D0D0F;
+    color: #E8E6E0;
+    font-family: 'Noto Sans Tamil', sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #F97316, #FBBF24);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+  }
+
+  header p {
+    color: #6B6B72;
+    font-size: 0.85rem;
+  }
+
+  .input-wrap {
+    max-width: 480px;
+    margin: 0 auto 28px;
+    position: relative;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    background: #18181C;
+    border: 1.5px solid #2A2A30;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 1.3rem;
+    font-family: 'Noto Sans Tamil', sans-serif;
+    color: #F5F3EE;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus {
+    border-color: #F97316;
+  }
+
+  input[type="text"]::placeholder {
+    color: #3A3A42;
+  }
+
+  .stats-bar {
+    max-width: 480px;
+    margin: 0 auto 24px;
+    display: flex;
+    gap: 12px;
+  }
+
+  .stat {
+    flex: 1;
+    background: #18181C;
+    border: 1px solid #2A2A30;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    color: #F97316;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    color: #6B6B72;
+    margin-top: 2px;
+  }
+
+  .cards {
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card {
+    background: #18181C;
+    border: 1px solid #2A2A30;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 12px;
+    align-items: center;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .char-box {
+    background: #0D0D0F;
+    border: 1px solid #2A2A30;
+    border-radius: 8px;
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: #F5F3EE;
+  }
+
+  .char-box.control {
+    font-size: 0.65rem;
+    color: #6B6B72;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .char-info { display: flex; flex-direction: column; gap: 5px; }
+
+  .unicode-row {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: #FBBF24;
+    font-weight: 600;
+  }
+
+  .hex-row {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .byte-pill {
+    background: #1E3A2F;
+    color: #34D399;
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .type-tag {
+    font-size: 0.65rem;
+    color: #6B6B72;
+    background: #22222A;
+    border-radius: 4px;
+    padding: 2px 6px;
+    width: fit-content;
+  }
+
+  .empty-msg {
+    text-align: center;
+    color: #3A3A42;
+    font-size: 0.9rem;
+    padding: 40px 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>தமிழ் UTF-8</h1>
+  <p>எழுத்தை type செய்யுங்கள் — bytes காண்பீர்கள்</p>
+</header>
+
+<div class="input-wrap">
+  <input type="text" id="wordInput" placeholder="வணக்கம்..." autofocus />
+</div>
+
+<div class="stats-bar" id="statsBar" style="display:none">
+  <div class="stat">
+    <div class="stat-num" id="charCount">0</div>
+    <div class="stat-label">எழுத்துகள்</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" id="byteCount">0</div>
+    <div class="stat-label">Bytes</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" id="cpCount">0</div>
+    <div class="stat-label">Code Points</div>
+  </div>
+</div>
+
+<div class="cards" id="cards">
+  <div class="empty-msg">மேலே தமிழில் type செய்யுங்கள் ✍️</div>
+</div>
+
+<script>
+const TAMIL_NAMES = {
+  0x0B85:'உயிர் அ', 0x0B86:'உயிர் ஆ', 0x0B87:'உயிர் இ', 0x0B88:'உயிர் ஈ',
+  0x0B89:'உயிர் உ', 0x0B8A:'உயிர் ஊ', 0x0B8E:'உயிர் எ', 0x0B8F:'உயிர் ஏ',
+  0x0B90:'உயிர் ஐ', 0x0B92:'உயிர் ஒ', 0x0B93:'உயிர் ஓ', 0x0B94:'உயிர் ஔ',
+  0x0B83:'ஆய்தம்',
+  0x0B95:'மெய் க', 0x0B99:'மெய் ங', 0x0B9A:'மெய் ச', 0x0B9E:'மெய் ஞ',
+  0x0B9F:'மெய் ட', 0x0BA3:'மெய் ண', 0x0BA4:'மெய் த', 0x0BA8:'மெய் ந',
+  0x0BAA:'மெய் ப', 0x0BAE:'மெய் ம', 0x0BAF:'மெய் ய', 0x0BB0:'மெய் ர',
+  0x0BB2:'மெய் ல', 0x0BB5:'மெய் வ', 0x0BB4:'மெய் ழ', 0x0BB3:'மெய் ள',
+  0x0BB1:'மெய் ற', 0x0BA9:'மெய் ன',
+  0x0BCD:'புள்ளி (Virama)',
+  0x0BBE:'ஆ கால்', 0x0BBF:'இ கால்', 0x0BC0:'ஈ கால்',
+  0x0BC1:'உ கால்', 0x0BC2:'ஊ கால்',
+  0x0BC6:'எ கால்', 0x0BC7:'ஏ கால்', 0x0BC8:'ஐ கால்',
+  0x0BCA:'ஒ கால்', 0x0BCB:'ஓ கால்', 0x0BCC:'ஔ கால்',
+};
+
+function toUtf8Bytes(cp) {
+  if (cp < 0x80) return [cp];
+  if (cp < 0x800) return [0xC0|(cp>>6), 0x80|(cp&0x3F)];
+  if (cp < 0x10000) return [0xE0|(cp>>12), 0x80|((cp>>6)&0x3F), 0x80|(cp&0x3F)];
+  return [0xF0|(cp>>18), 0x80|((cp>>12)&0x3F), 0x80|((cp>>6)&0x3F), 0x80|(cp&0x3F)];
+}
+
+function getType(cp) {
+  if (cp >= 0x0B80 && cp <= 0x0BFF) return TAMIL_NAMES[cp] || 'தமிழ்';
+  if (cp < 0x80) return cp < 32 ? 'Control' : 'ASCII';
+  return 'Unicode';
+}
+
+function isControl(cp) { return cp < 32 || cp === 127; }
+
+function render(text) {
+  const cards = document.getElementById('cards');
+  const statsBar = document.getElementById('statsBar');
+
+  if (!text) {
+    cards.innerHTML = '<div class="empty-msg">மேலே தமிழில் type செய்யுங்கள் ✍️</div>';
+    statsBar.style.display = 'none';
+    return;
+  }
+
+  // Count total bytes
+  let totalBytes = 0;
+  const codePoints = [...text];
+  codePoints.forEach(ch => {
+    totalBytes += toUtf8Bytes(ch.codePointAt(0)).length;
+  });
+
+  document.getElementById('charCount').textContent = text.length;
+  document.getElementById('byteCount').textContent = totalBytes;
+  document.getElementById('cpCount').textContent = codePoints.length;
+  statsBar.style.display = 'flex';
+
+  cards.innerHTML = codePoints.map(ch => {
+    const cp = ch.codePointAt(0);
+    const bytes = toUtf8Bytes(cp);
+    const hexBytes = bytes.map(b => b.toString(16).toUpperCase().padStart(2,'0'));
+    const type = getType(cp);
+    const ctrl = isControl(cp);
+
+    const charBoxHTML = ctrl
+      ? `<div class="char-box control">CTRL<br>U+${cp.toString(16).toUpperCase().padStart(4,'0')}</div>`
+      : `<div class="char-box">${ch}</div>`;
+
+    const pillsHTML = hexBytes.map(h => `<span class="byte-pill">${h}</span>`).join('');
+
+    return `
+      <div class="card">
+        ${charBoxHTML}
+        <div class="char-info">
+          <div class="unicode-row">U+${cp.toString(16).toUpperCase().padStart(4,'0')} &nbsp;·&nbsp; ${cp}</div>
+          <div class="hex-row">${pillsHTML}</div>
+          <div class="type-tag">${type} · ${bytes.length} byte${bytes.length>1?'s':''}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+document.getElementById('wordInput').addEventListener('input', e => render(e.target.value));
+</script>
+</body>
+</html>
